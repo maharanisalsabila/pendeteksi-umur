@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Usia Akurat</title>
+    
+    <style>
+        /* --- CSS untuk Tampilan --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9eef2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        input[type="date"] {
+            padding: 12px;
+            border: 1px solid #cce0ff;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="date"]:focus {
+            border-color: #007bff;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            background-color: #e8f5e9;
+            color: #28a745;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        
+        .error {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>👶 Kalkulator Usia</h1>
+        <p>Masukkan tanggal lahir Anda untuk mengetahui usia Anda saat ini.</p>
+
+        <div class="input-group">
+            <label for="birthdate">Pilih Tanggal Lahir:</label>
+            <input type="date" id="birthdate" onchange="hitungUsia()">
+        </div>
+
+        <div class="result" id="hasilUsia">
+            Pilih tanggal lahir Anda di atas.
+        </div>
+    </div>
+
+    <script>
+        /* --- JavaScript untuk Fungsionalitas --- */
+        function hitungUsia() {
+            const inputTanggalLahir = document.getElementById('birthdate').value;
+            const hasilUsiaElement = document.getElementById('hasilUsia');
+
+            // 1. Validasi Input
+            if (!inputTanggalLahir) {
+                hasilUsiaElement.className = 'result error';
+                hasilUsiaElement.innerHTML = '⚠️ **Mohon masukkan tanggal lahir Anda.**';
+                return;
+            }
+
+            const tanggalLahir = new Date(inputTanggalLahir);
+            const tanggalSekarang = new Date();
+
+            // Cek jika tanggal lahir di masa depan
+            if (tanggalLahir > tanggalSekarang) {
+                hasilUsiaElement.className = 'result error';
+                hasilUsiaElement.innerHTML = '⏳ **Tanggal lahir tidak boleh di masa depan.**';
+                return;
+            }
+            
+            // 2. Perhitungan Usia (Lebih Sederhana dan Efektif)
+            let usiaTahun = tanggalSekarang.getFullYear() - tanggalLahir.getFullYear();
+            let usiaBulan = tanggalSekarang.getMonth() - tanggalLahir.getMonth();
+            let usiaHari = tanggalSekarang.getDate() - tanggalLahir.getDate();
+
+            // Penyesuaian Hari
+            if (usiaHari < 0) {
+                usiaBulan--;
+                // Mendapatkan hari dalam bulan sebelumnya
+                const hariDalamBulanSebelumnya = new Date(tanggalSekarang.getFullYear(), tanggalSekarang.getMonth(), 0).getDate();
+                usiaHari += hariDalamBulanSebelumnya;
+            }
+
+            // Penyesuaian Bulan (juga menangani kasus usiaTahun harus dikurangi)
+            if (usiaBulan < 0) {
+                usiaTahun--;
+                usiaBulan += 12;
+            }
+
+            // 3. Tampilkan Hasil
+            hasilUsiaElement.className = 'result'; // Reset ke tampilan sukses
+            hasilUsiaElement.innerHTML = `
+                Usia Anda saat ini adalah:
+                <br>
+                <span style="font-size: 1.6em; color: #007bff;">
+                    **${usiaTahun}** tahun, 
+                    **${usiaBulan}** bulan, dan 
+                    **${usiaHari}** hari.
+                </span>
+            `;
+        }
+    </script>
+</body>
+</html>
